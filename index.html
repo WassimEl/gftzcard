@@ -85,6 +85,11 @@ button:focus-visible{outline:2px solid var(--or);outline-offset:4px;border-radiu
 .coeur-dos{position:absolute;bottom:24px;left:50%;transform:translateX(-50%);font-style:normal;font-size:.95rem;line-height:1;color:var(--rose);text-shadow:0 0 8px rgba(240,169,184,.9);pointer-events:none}
 .coeur-nom{font-style:normal;color:var(--rose);text-shadow:0 0 12px rgba(240,169,184,.7)}
 .livre.marque span,.livre.aime span{padding:54px 0}
+.cpt{display:grid;gap:34px;margin-top:10px}
+.cpt-bloc{text-align:center;font-size:1rem;line-height:1.3}
+.cpt-bloc em{display:block;font-style:normal;font-size:.78rem;letter-spacing:.18em;text-transform:uppercase;color:var(--rose);margin-bottom:8px}
+.cpt-bloc b{display:block;font-weight:300;font-style:normal;font-size:clamp(2.6rem,12vw,3.8rem);line-height:1.05;color:var(--or);text-shadow:0 0 24px rgba(255,217,138,.5);font-variant-numeric:tabular-nums}
+.cpt-bloc small{display:block;margin-top:6px;font-style:italic;color:var(--brume);font-size:1.05rem}
 .livre.deco{filter:brightness(.42) saturate(.7);pointer-events:none}
 .livre.deco::before,.livre.deco::after{opacity:.35}
 .vide{flex:none}
@@ -249,9 +254,10 @@ const alea = n => { const x = Math.sin(n*127.1+311.7)*43758.5453; return x-Math.
 const CATEGORIES = {
   poesie:   { nom:"Poésie",    couleurs:["#5b1a2b","#4a2340","#6b2333"], bande:"#ffd98a", h:190, l:[46,53,60] },
   slam:     { nom:"Slam",      couleurs:["#173a5e","#1c4a55","#14325a"], bande:"#f0a9b8", h:168, l:[58,66,74] },
+  nous:     { nom:"Nous",       couleurs:["#6b2a45","#5a2342","#7a3350"], bande:"#ffd98a", h:176, l:[56,62,68] },
   citation: { nom:"Citations", couleurs:["#6a4a1c","#7d5b2a","#5a4426"], bande:"#f4ead6", h:132, l:[34,40,46] }
 };
-const ORDRE_CAT = ["poesie","slam","citation"];
+const ORDRE_CAT = ["nous","poesie","slam","citation"];
 const LIVRES = ORDRE_CAT.flatMap(c => POEMES.filter(p => (p.type||"poesie")===c).map(p => Object.assign({}, p, {type:c})));
 
 /* ---------- « Nouveau » : mémorise dans ce navigateur ce qui a déjà été ouvert ---------- */
@@ -340,12 +346,48 @@ addEventListener("resize",()=>{ if(Math.abs(innerWidth-largeur)>40){ largeur=inn
 
 /* ---------- Lecture ---------- */
 const esc = t => t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/\*\*(.+?)\*\*/g,"<b>$1</b>");
+/* ---------- « Nos jours » : compteurs calculés avec la date du jour ---------- */
+const MOIS = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+const jr = n => n>1 ? "jours" : "jour";
+function blocsCompteur(){
+  const D = REGLAGES.dates, a = new Date(), auj = Date.UTC(a.getFullYear(),a.getMonth(),a.getDate());
+  const u = (y,m,d)=>Date.UTC(y,m-1,d), nb = x=>Math.round(x/864e5);
+  const depuis = d=>Math.max(0,nb(auj-u(d[0],d[1],d[2])));
+  const date = d=>d[2]+(d[2]===1?"er ":" ")+MOIS[d[1]-1]+" "+d[0];
+  const prochain = d=>{ let y = a.getFullYear(), r = nb(u(y,d[1],d[2])-auj); if(r<0){ y++; r = nb(u(y,d[1],d[2])-auj); } return {r:r, age:y-d[0]}; };
+  const n1 = depuis(D.rencontre), n2 = depuis(D.couple), z = prochain(D.naissanceZoe), w = prochain(D.naissanceWass);
+  return [
+    {t:"Depuis notre rencontre", n:n1, s:jr(n1)+" · depuis le "+date(D.rencontre)},
+    {t:"Depuis que nous sommes ensemble", n:n2, s:jr(n2)+" · depuis le "+date(D.couple)},
+    z.r===0 ? {t:"Ton anniversaire", txt:"Aujourd'hui !", s:"tu as "+z.age+" ans"}
+            : {t:"Avant ton anniversaire", n:z.r, s:jr(z.r)+" · tu auras "+z.age+" ans"},
+    w.r===0 ? {t:"Mon anniversaire", txt:"Aujourd'hui !", s:"j'ai "+w.age+" ans"}
+            : {t:"Avant mon anniversaire", n:w.r, s:jr(w.r)+" · j'aurai "+w.age+" ans"}
+  ];
+}
+function htmlCompteur(){
+  return '<h3></h3><i class="fleur"></i><div class="cpt">' + blocsCompteur().map((b,k)=>
+    '<div class="vers cpt-bloc" style="animation-delay:'+(0.9+k*0.5)+'s"><em>'+esc(b.t)+'</em><b data-n="'+(b.n==null?"":b.n)+'">'+esc(b.txt||"")+'</b><small>'+esc(b.s)+'</small></div>'
+  ).join("") + '</div>';
+}
+function compter(el,n,delai){
+  if(n<2 || matchMedia("(prefers-reduced-motion:reduce)").matches){ el.textContent = n; return; }
+  el.textContent = "0";
+  const t0 = performance.now()+delai*1000;
+  (function f(t){
+    const k = Math.max(0,Math.min(1,(t-t0)/1500));
+    el.textContent = Math.round(n*(1-Math.pow(1-k,3)));
+    if(k<1) requestAnimationFrame(f);
+  })(performance.now());
+}
 function rendre(i){
   const p = LIVRES[i];
   marquerVu(p); majCoeur(i);
   $("#catnom").textContent = CATEGORIES[p.type].nom;
   let html, n = 0;
-  if(p.type==="citation"){
+  if(p.special==="compteur"){
+    html = htmlCompteur(); poeme.className = "";
+  } else if(p.type==="citation"){
     const mots = p.texte.trim().split(/\s+/);
     mots[0] = "«\u00a0"+mots[0]; mots[mots.length-1] += "\u00a0»";
     const corps = mots.map((m,k)=>'<span class="mot" style="animation-delay:'+(0.8+k*0.07)+'s">'+esc(m)+'</span>').join(" ");
@@ -364,6 +406,7 @@ function rendre(i){
     poeme.className = "";
   }
   poeme.innerHTML = html;
+  if(p.special==="compteur") poeme.querySelectorAll(".cpt-bloc b").forEach((el,k)=>{ if(el.dataset.n!=="") compter(el,+el.dataset.n,0.9+k*0.5); });
   if(p.type!=="citation"){
     poeme.querySelector("h3").textContent = p.titre;
     if(p.date) poeme.querySelector(".date").textContent = p.date;
