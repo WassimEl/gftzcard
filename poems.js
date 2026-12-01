@@ -8,6 +8,13 @@
    ===================================================== */
 const POEMES = [
   {
+    type: "nous",
+    special: "compteur",   /* livre spécial : affiche les compteurs de jours (dates dans REGLAGES.dates) */
+    nouveau: true,
+    titre: "Nos jours",
+    texte: ""
+  },
+  {
     type: "poesie",
     etoile: true,   /* ★ dorée sur le dos du livre */
     titre: "Ta définition",
@@ -223,7 +230,9 @@ const REGLAGES = {
      Vide ("") = pas d'étoile. */
   motSecret: "T'as trouvé un petit secret, t'es trop forte 😊. Gros bisous",
   /* Deuxième secret : apparaît quand Zoé touche 3 fois la lune (ou le soleil). Vide ("") = rien ne se passe. */
-  motSecret2: "J'éspere que tu passes une bonne journée, si c'est pas le cas sache que je pense a toi 🫶",
+  motSecret2: "",
+  /* Dates du livre « Nos jours » : [année, mois, jour] */
+  dates: { rencontre: [2026,7,12], couple: [2026,10,2], naissanceZoe: [2006,6,13], naissanceWass: [2003,2,24] },
   /* Salutations selon l'heure sur son téléphone : aube 5h-8h, jour 8h-18h, soir 18h-21h, nuit 21h-5h */
   salutations: { aube: "Le jour se lève, doucement", jour: "Le ciel est clair, prends ton temps", soir: "Le ciel s'adoucit, viens lire", nuit: "Les étoiles t'attendent" }
 };
