@@ -230,7 +230,7 @@ const REGLAGES = {
      Vide ("") = pas d'étoile. */
   motSecret: "T'as trouvé un petit secret, t'es trop forte 😊. Gros bisous",
   /* Deuxième secret : apparaît quand Zoé touche 3 fois la lune (ou le soleil). Vide ("") = rien ne se passe. */
-  motSecret2: "",
+  motSecret2: "J'espère que tu passes une bonne journée, si c'est pas le cas, sache que je pense à toi 🫶",
   /* Dates du livre « Nos jours » : [année, mois, jour] */
   dates: { rencontre: [2026,7,12], couple: [2026,10,2], naissanceZoe: [2006,6,13], naissanceWass: [2003,2,24] },
   /* Salutations selon l'heure sur son téléphone : aube 5h-8h, jour 8h-18h, soir 18h-21h, nuit 21h-5h */
